@@ -1,0 +1,47 @@
+flowchart TB
+    UI["🖥 Streamlit UI — Ask · Documents · Evaluation Log · Injection Demo"]
+
+    subgraph ING["① Ingestion  (rag/ingestion.py)"]
+        direction LR
+        I1["Validate file<br/>type · size · empty · corrupt"] --> I2["Extract text per page<br/>pypdf / utf-8"] --> I3["Clean<br/>hyphens · page nos · arXiv stamps"] --> I4["Chunk 300 tok, 50 overlap<br/>paragraph → sentence aware"] --> I5["Injection scanner<br/>flags chunk"]
+    end
+
+    subgraph IDX["② Index  (data/index — persisted)"]
+        direction LR
+        F[("FAISS IndexFlatIP<br/>bge-small-en-v1.5")]
+        B[("BM25")]
+        M[("chunks.jsonl<br/>source · page · chunk_id")]
+    end
+
+    subgraph RET["③ Retrieval  (rag/retrieval.py)"]
+        direction LR
+        R0["Query guard<br/>sanitise · length cap"] --> R1["Dense top-20 ∥ BM25 top-20<br/>(+ optional doc filter)"] --> R3["RRF fusion"] --> R4["Near-duplicate<br/>removal"] --> R5["Cross-encoder rerank<br/>ms-marco-MiniLM"] --> R6{"best score ≥<br/>threshold?"}
+    end
+
+    subgraph GEN["④ Grounded generation  (rag/generator.py)"]
+        direction LR
+        G1["Neutralise flagged text<br/>random DATA boundaries<br/>canary in system prompt"] --> G2["Local LLM · Ollama<br/>qwen2.5:3b · JSON mode"] --> G3{"valid<br/>schema?"} --> G4["Citation validator<br/>drop non-retrieved ids"] --> G5["Evidence vs inference<br/>support scoring"] --> G6{"output guard<br/>canary / payload?"}
+    end
+
+    OUT["✅ Answer + citations + passages + scores + latency"]
+    X1["⛔ Insufficient evidence<br/>(LLM never called)"]
+    X2["⚠ Safe error<br/>passages still shown"]
+    X4["🛡 Response blocked"]
+    L[("SQLite app.db<br/>query + ingestion log")]
+    EV["Evaluation runner<br/>eval/dataset.json → metrics.json + CSV"]
+
+    UI -- upload --> I1
+    I5 --> F & B & M
+    UI -- question --> R0
+    EV -- 24 questions --> R0
+    F & B -.-> R1
+    R6 -- yes --> G1
+    R6 -- no --> X1
+    G3 -- "no → 1 repair retry" --> G2
+    G3 -- "fails twice" --> X2
+    G2 -. "timeout / down<br/>2 retries + backoff" .-> X2
+    G6 -- clean --> OUT
+    G6 -- tripped --> X4
+    OUT & X1 & X2 & X4 --> L
+    L -- colour-coded log --> UI
+    OUT --> UI

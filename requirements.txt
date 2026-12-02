@@ -1,0 +1,13 @@
+# --- core ---
+streamlit>=1.46,<2
+pandas>=2.1
+numpy>=1.26
+pydantic>=2.6
+requests>=2.31
+pypdf>=4.2
+# --- retrieval ---
+faiss-cpu>=1.8
+rank_bm25>=0.2.2
+sentence-transformers>=3.0   # pulls torch; Docker installs the CPU-only wheel first
+# --- tests ---
+pytest>=8
