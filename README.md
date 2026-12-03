@@ -39,6 +39,17 @@ LLM_PROVIDER=groq GROQ_API_KEY=gsk_... docker compose up --build
 You don't need this. The default setup needs no API key.
 </details>
 
+<details><summary>Optional: hosted demo on a VPS with Coolify</summary>
+
+1. In Coolify, go to **+ New Resource → Public/Private Git repository** and pick this repo.
+2. Build pack: **Docker Compose**. Compose file location: `/docker-compose.coolify.yml`.
+3. On the `app` service, set the domain to `https://rag.<your-domain>:8501`. The `:8501` tells Coolify which container port to route; the public URL has no port.
+4. Under **Environment variables**, set `OLLAMA_MODEL=qwen2.5:1.5b` if the server has less than 8 GB of RAM.
+5. Click **Deploy**. The first build takes 10–20 minutes (models and papers download).
+
+Ollama isn't exposed publicly; only the app container can reach it.
+</details>
+
 **Hardware:** any laptop with 8 GB RAM. On CPU only, a typical answer takes about 5–20 s, almost all of it spent on LLM generation. To use a smaller or larger model, set `OLLAMA_MODEL=qwen2.5:1.5b` (or `llama3.1:8b`) before running `docker compose up`.
 
 ### Using the UI (no terminal needed)
