@@ -106,7 +106,7 @@ tests/           27 offline tests (no model downloads, no LLM needed)
 ### Models and tools (all free)
 | Role | Choice | Why |
 |---|---|---|
-| LLM | **Ollama `qwen2.5:3b`** (default), or Groq `llama-3.1-8b-instant` (free tier, optional) | Runs on a CPU laptop, has a reliable JSON mode, and follows instructions well for its size |
+| LLM | **Ollama `qwen2.5:3b`** (default), or Groq `openai/gpt-oss-20b` (free tier, optional) | Runs on a CPU laptop, has a reliable JSON mode, and follows instructions well for its size |
 | Embeddings | **`BAAI/bge-small-en-v1.5`** (384-d) | Strong retrieval quality for a 33M-parameter model; fast on CPU |
 | Reranker | **`cross-encoder/ms-marco-MiniLM-L-6-v2`** | About 10 ms per pair on CPU; its scores are calibrated enough to use as the refusal threshold |
 | Vector store | **FAISS `IndexFlatIP`** | Exact search (100% recall) at this corpus size; persisted to disk |

@@ -45,7 +45,7 @@ class Settings:
     ollama_url: str = _env("OLLAMA_URL", "http://localhost:11434")
     ollama_model: str = _env("OLLAMA_MODEL", "qwen2.5:3b")
     groq_api_key: str = _env("GROQ_API_KEY", "")
-    groq_model: str = _env("GROQ_MODEL", "llama-3.1-8b-instant")
+    groq_model: str = _env("GROQ_MODEL", "openai/gpt-oss-20b")
     llm_timeout_s: int = int(_env("LLM_TIMEOUT", "180"))
     llm_temperature: float = float(_env("LLM_TEMPERATURE", "0.0"))
 
